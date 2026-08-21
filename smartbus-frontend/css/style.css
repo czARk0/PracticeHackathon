@@ -1,0 +1,129 @@
+﻿/* ==========================================================================
+   SmartBus - Global Stylesheet (style.css)
+   ========================================================================== */
+
+/* --- 1. CSS Variables / Design System Tokens --- */
+:root {
+  /* Brand Colors */
+  --primary: #2563eb;         /* Bright Royal Blue */
+  --primary-dark: #1d4ed8;    /* Deep Blue (for hover states) */
+  --primary-light: #dbeafe;   /* Soft Ice Blue (for backgrounds/badges) */
+  --accent: #f59e0b;          /* Bus Yellow/Amber */
+
+  /* Urgency / Status Colors */
+  --color-relax: #10b981;      /* Green: Plenty of time (> 15m buffer) */
+  --color-relax-bg: #ecfdf5;
+  --color-relax-border: #a7f3d0;
+
+  --color-warning: #f59e0b;    /* Yellow/Amber: Get ready (5-15m buffer) */
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  --color-danger: #ef4444;     /* Red: Leave Now! (< 5m buffer) */
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  --color-arrived: #6366f1;    /* Indigo: Bus at stop / Departing */
+  --color-arrived-bg: #eef2ff;
+
+  /* Neutral Surface & Text Colors */
+  --bg-body: #f8fafc;         /* Very light grey-blue background */
+  --bg-surface: #ffffff;      /* Pure white card surface */
+  --text-main: #0f172a;       /* Dark slate for high contrast readability */
+  --text-muted: #64748b;      /* Cool grey for subtext and labels */
+  --border-color: #e2e8f0;    /* Subtle border line */
+
+  /* Typography & Sizing */
+  --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+}
+
+/* --- 2. CSS Reset & Base Setup --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- 3. Layout Containers --- */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.container-narrow {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+main {
+  flex: 1;
+  padding: 1.5rem 0 2.5rem;
+}
+
+/* --- 4. Typography Utilities --- */
+h1, h2, h3, h4 {
+  color: var(--text-main);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h1 { font-size: 1.875rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+h4 { font-size: 1.1rem; }
+
+p {
+  color: var(--text-muted);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* --- 5. Flex & Grid Utilities --- */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-1 { gap: 0.5rem; }
+.gap-2 { gap: 1rem; }
+.gap-3 { gap: 1.5rem; }
+.text-center { text-align: center; }
+
+/* Responsive utility */
+@media (max-width: 768px) {
+  .hide-mobile {
+    display: none !important;
+  }
+}

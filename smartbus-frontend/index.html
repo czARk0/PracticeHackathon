@@ -1,0 +1,228 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBus - Role-Based Login | Never Miss Your Bus</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Global & Component CSS -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <style>
+    body {
+      background: radial-gradient(circle at top right, #eff6ff 0%, #f8fafc 60%, #e2e8f0 100%);
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .login-brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      border: 1px solid #bfdbfe;
+    }
+
+    .login-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .login-options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+    }
+
+    .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .forgot-link {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.8125rem;
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container-narrow">
+    
+    <!-- Branding Header -->
+    <header class="text-center" style="margin-bottom: 1.5rem;">
+      <div class="login-brand-badge">
+        <span>📍</span> Smart Campus Transit System
+      </div>
+      <div style="font-size: 2.5rem; margin-bottom: 0.25rem;">🚌</div>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.025em;">
+        Smart<span style="color: var(--primary);">Bus</span>
+      </h1>
+      <p style="font-size: 0.9375rem; color: var(--text-muted); margin-top: 0.25rem; font-weight: 500;">
+        Never Miss Your Bus
+      </p>
+    </header>
+
+    <!-- Main Login Card -->
+    <section class="login-card" aria-labelledby="loginHeading">
+      
+      <!-- Role Selector Tabs -->
+      <div class="role-tabs-container" role="tablist" aria-label="User Role Selection">
+        <button type="button" class="role-tab-btn active" data-role="student" role="tab" aria-selected="true" id="tabStudent">
+          🎓 Student
+        </button>
+        <button type="button" class="role-tab-btn" data-role="driver" role="tab" aria-selected="false" id="tabDriver">
+          👨‍✈️ Driver
+        </button>
+        <button type="button" class="role-tab-btn" data-role="admin" role="tab" aria-selected="false" id="tabAdmin">
+          🛡️ Admin
+        </button>
+      </div>
+
+      <h2 id="loginHeading" style="font-size: 1.25rem; margin-bottom: 0.25rem; text-align: center;">
+        Student Portal Login
+      </h2>
+      <p id="loginSubheading" style="text-align: center; font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+        Track your assigned college bus in real-time.
+      </p>
+
+      <!-- Dynamic Alert Container (Success / Error) -->
+      <div id="loginAlert" class="form-alert" role="alert" aria-live="polite"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" novalidate>
+        
+        <!-- Input 1: Dynamic Identifier (Roll No / Driver ID / Admin ID) -->
+        <div class="form-group" id="identifierGroup">
+          <label class="form-label" for="identifierInput" id="identifierLabel">Student Roll Number / College ID</label>
+          <input 
+            type="text" 
+            id="identifierInput" 
+            name="identifier" 
+            class="form-control" 
+            placeholder="e.g. 24CS108" 
+            autocomplete="username"
+            required
+          >
+          <div class="form-help" id="identifierHelp">Enter your university roll number or student ID.</div>
+        </div>
+
+        <!-- Input 2: College Email Address (Shown for Student, Hidden for Driver/Admin) -->
+        <div class="form-group" id="emailGroup">
+          <label class="form-label" for="emailInput">College Email Address</label>
+          <input 
+            type="email" 
+            id="emailInput" 
+            name="email" 
+            class="form-control" 
+            placeholder="e.g. alex.johnson@college.edu" 
+            autocomplete="email"
+          >
+        </div>
+
+        <!-- Input 3: Password with Show/Hide Button -->
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">Password</label>
+          <div class="password-input-wrapper">
+            <input 
+              type="password" 
+              id="passwordInput" 
+              name="password" 
+              class="form-control" 
+              placeholder="Enter your password" 
+              autocomplete="current-password"
+              required
+            >
+            <button 
+              type="button" 
+              id="togglePasswordBtn" 
+              class="toggle-password-btn" 
+              aria-label="Show password"
+              title="Show / Hide Password"
+            >
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember Me & Forgot Password Row -->
+        <div class="login-options-row">
+          <label class="remember-label" for="rememberMeCheckbox">
+            <input type="checkbox" id="rememberMeCheckbox" name="rememberMe" style="width: 16px; height: 16px;">
+            <span>Remember me</span>
+          </label>
+          <a href="#" id="forgotPasswordLink" class="forgot-link">Need help?</a>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-block" style="padding: 0.75rem;">
+          Sign In to SmartBus →
+        </button>
+
+      </form>
+
+      <!-- Hackathon Demo Credentials Helper Box -->
+      <div class="demo-credentials-box" style="margin-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span style="font-weight: 700; color: var(--text-main);" id="demoAccountTitle">⚡ Demo Student Account:</span>
+          <button type="button" id="autofillDemoBtn" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">
+            Auto-Fill Form
+          </button>
+        </div>
+        <div style="color: var(--text-muted); line-height: 1.6;" id="demoAccountDetails">
+          <div>• Roll No: <span class="credential-chip">24CS108</span></div>
+          <div>• Email: <span class="credential-chip">alex.johnson@college.edu</span></div>
+          <div>• Password: <span class="credential-chip">password123</span></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Footer Support Info -->
+    <footer class="login-footer">
+      <p>SmartBus • College Transit Control System</p>
+      <p style="margin-top: 0.25rem; font-size: 0.75rem;">
+        Helpline: <b>080-2345-6789</b> • Room 102, Campus Transport Logistics
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- JavaScript Layers (Order: Mock Data -> API Service -> Auth Helper -> Login Controller) -->
+  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

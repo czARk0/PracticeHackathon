@@ -1,0 +1,367 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBus - Student Live Tracking Dashboard | Never Miss Your Bus</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet Map CSS (Free OpenStreetMap library) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <!-- 1. TOP NAVIGATION -->
+  <header class="navbar" role="banner">
+    <div class="container nav-container">
+      <!-- SmartBus Brand Logo -->
+      <a href="dashboard.html" class="nav-brand" aria-label="SmartBus Home">
+        <span class="brand-icon">🚌</span>
+        Smart<span>Bus</span>
+      </a>
+
+      <!-- Navigation Links & User Actions -->
+      <nav role="navigation">
+        <ul class="nav-links">
+          <li><a href="dashboard.html" class="nav-link active" aria-current="page">Live Track</a></li>
+          <li><a href="profile.html" class="nav-link">My Profile</a></li>
+          <li style="display: flex; align-items: center; gap: 0.625rem; margin-left: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.375rem;">
+              <span style="width: 28px; height: 28px; border-radius: 50%; background-color: var(--primary-light); color: var(--primary-dark); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700;">AJ</span>
+              <span id="navStudentName" style="font-size: 0.875rem; font-weight: 600; color: var(--text-main);">Alex</span>
+            </div>
+            <button onclick="Auth.logout()" class="btn btn-outline btn-sm" title="Log out of SmartBus">Logout</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN DASHBOARD CONTENT -->
+  <main>
+    <div class="container">
+      
+      <!-- 2. WELCOME SECTION -->
+      <section class="welcome-section" aria-label="Welcome and System Status">
+        <div class="welcome-text">
+          <h1 id="welcomeGreeting">Good morning, Alex 👋</h1>
+          <p id="welcomeSubtext">Here's your bus status for today.</p>
+        </div>
+        <div class="welcome-badge-group">
+          <span class="badge badge-success"><span class="pulse-dot"></span> GPS Online</span>
+          <span class="badge badge-primary">Spring Term 2026</span>
+        </div>
+      </section>
+
+      <!-- 3. MAIN "BUS STATUS" HERO CARD (Primary Visual Focus) -->
+      <section class="bus-hero-card" aria-labelledby="busHeroHeading">
+        
+        <!-- Left / Core Telemetry Details -->
+        <div class="bus-hero-main">
+          <div class="bus-hero-header">
+            <span class="badge badge-primary" id="heroBusNumber" style="font-size: 0.9375rem; padding: 0.35rem 0.85rem;">Bus 24</span>
+            <span class="badge badge-success" id="heroBusStatus"><span class="pulse-dot"></span> Live • On Schedule</span>
+            <span style="font-size: 0.8125rem; color: var(--text-muted); margin-left: auto;" id="heroLastUpdated">Updated just now</span>
+          </div>
+
+          <h2 id="busHeroHeading" class="bus-hero-title">
+            <span id="heroRouteName">Campus → City Center</span>
+          </h2>
+
+          <!-- Key Information Pills Grid -->
+          <div class="bus-info-pills">
+            <div class="info-pill">
+              <span class="info-pill-label">📍 Current Bus Location</span>
+              <span class="info-pill-value" id="heroCurrentLocation">Main Road (Near Sector 2)</span>
+            </div>
+            <div class="info-pill">
+              <span class="info-pill-label">🚏 Your Selected Stop</span>
+              <span class="info-pill-value" id="heroSelectedStop">Central Junction</span>
+            </div>
+            <div class="info-pill">
+              <span class="info-pill-label">🎯 Stops Remaining</span>
+              <span class="info-pill-value" id="heroStopsRemaining" style="color: var(--primary);">2 stops away</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right / Big Visual ETA Box -->
+        <div class="eta-focus-box" aria-label="Estimated Arrival Time">
+          <span class="eta-focus-label">Estimated Arrival</span>
+          <div class="eta-focus-number" id="heroEtaNumber">8 min</div>
+          <span class="eta-focus-subtext" id="heroEtaTime">Expected arrival at ~08:04 AM</span>
+        </div>
+
+      </section>
+
+      <!-- 4. "NEVER MISS YOUR BUS" ACTION STATUS CARD -->
+      <section id="actionStatusCard" class="action-status-card status-get-ready" aria-labelledby="actionHeading">
+        <div class="action-status-header">
+          <span id="actionStatusTag" class="badge badge-warning">🟡 GET READY</span>
+          <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+            Departure Assistant
+          </span>
+        </div>
+
+        <h3 id="actionStatusTitle" class="action-status-title">
+          Get ready to leave for your stop soon!
+        </h3>
+        <p id="actionStatusDesc" class="action-status-desc">
+          Bus reaches your stop in 8 minutes. Your walking time is approximately 5 minutes. You have approximately 3 minutes of buffer.
+        </p>
+
+        <!-- Time Buffer Calculation Breakdown -->
+        <div class="action-math-row">
+          <div class="math-item">
+            <span>⏱️ <b>Bus ETA:</b></span>
+            <span id="actionBusEta" style="color: var(--primary); font-weight: 700;">8 min</span>
+          </div>
+          <div class="math-item">
+            <span>🚶 <b>Your Walk to Stop:</b></span>
+            <span id="actionWalkTime" style="color: var(--text-main); font-weight: 700;">5 min</span>
+          </div>
+          <div class="math-item">
+            <span>⏳ <b>Time Buffer Left:</b></span>
+            <span id="actionBufferTime" style="color: #b45309; font-weight: 800;">3 min</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. QUICK ACTIONS GRID -->
+      <section class="quick-actions-grid" aria-label="Quick Actions">
+        <a href="#" id="actionMyRoute" class="action-btn-card">
+          <span class="action-btn-icon">🗺️</span>
+          <span class="action-btn-title">My Route</span>
+        </a>
+        <a href="profile.html" class="action-btn-card">
+          <span class="action-btn-icon">🚏</span>
+          <span class="action-btn-title">My Stop</span>
+        </a>
+        <a href="#" id="actionNotifications" class="action-btn-card">
+          <span class="action-btn-icon">🔔</span>
+          <span class="action-btn-title">Notifications</span>
+        </a>
+        <a href="profile.html" class="action-btn-card">
+          <span class="action-btn-icon">👤</span>
+          <span class="action-btn-title">Profile Pass</span>
+        </a>
+      </section>
+
+      <!-- MAIN 2-COLUMN DASHBOARD GRID -->
+      <div class="dashboard-main-grid">
+        
+        <!-- LEFT COLUMN: Live Route Map & Student Walk Info -->
+        <div>
+          
+          <!-- 5. LIVE ROUTE MAP (Leaflet.js + OpenStreetMap) -->
+          <div class="map-card-wrapper" id="mapContainer">
+            <div class="card-header">
+              <h3 style="font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>🗺️</span> Live Route Map (Route 4B)
+              </h3>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="badge badge-success" id="mapStatusBadge"><span class="pulse-dot"></span> GPS Online</span>
+                <button type="button" onclick="BusMap.recenterBus()" class="btn btn-outline btn-sm" title="Re-center map on Bus 24" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;">
+                  🎯 Center Bus
+                </button>
+              </div>
+            </div>
+            
+            <!-- Leaflet Map Container -->
+            <div id="liveRouteMap" class="map-view-container" role="region" aria-label="Interactive Bus Route Map"></div>
+
+            <!-- Map Legend & Live Telemetry Bar -->
+            <div class="map-legend-bar">
+              <div class="legend-items-group">
+                <span class="legend-item">
+                  <span class="legend-icon-bus"></span> Bus 24 (Live)
+                </span>
+                <span class="legend-item">
+                  <span class="legend-icon-your-stop"></span> ⭐ Central Junction (Your Stop)
+                </span>
+                <span class="legend-item">
+                  <span class="legend-icon-stop"></span> Route Stops
+                </span>
+                <span class="legend-item">
+                  <span class="legend-icon-line"></span> Route 4B Path
+                </span>
+              </div>
+              <div style="color: var(--text-muted); font-size: 0.75rem;" id="mapLiveCoords">
+                Lat: 12.9235, Lng: 77.6190 • 26 km/h
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. STUDENT TO BUS STOP INFORMATION -->
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+              <h3 style="font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>🚶</span> Student to Bus Stop Information
+              </h3>
+              <span class="badge badge-success">Nearest Stop</span>
+            </div>
+            <div class="card-body">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                  <h4 style="font-size: 1.05rem;" id="stopInfoName">Central Junction</h4>
+                  <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">
+                    📏 Distance: <b id="stopInfoDistance" style="color: var(--text-main);">400 meters away</b>
+                  </p>
+                  <p style="font-size: 0.875rem; color: var(--text-muted);">
+                    ⏱️ Estimated Walking Time: <b id="stopInfoWalkTime" style="color: var(--primary);">~5 min walk</b>
+                  </p>
+                </div>
+                <button type="button" id="getDirectionsBtn" class="btn btn-outline btn-sm">
+                  🗺️ Get Directions
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Presentation Scenario Simulator (Demo Tool for Judges) -->
+          <div class="demo-control-panel">
+            <h4>⚡ Presentation Scenario Simulator</h4>
+            <p style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 0.75rem;">
+              Click below to demonstrate live "Never Miss Your Bus" status transitions to hackathon judges:
+            </p>
+            <div class="demo-buttons">
+              <button class="btn-demo" onclick="setDemoScenario('relax')">🟢 Green: Plenty of Time (18m ETA)</button>
+              <button class="btn-demo" onclick="setDemoScenario('get-ready')">🟡 Amber: Get Ready (8m ETA)</button>
+              <button class="btn-demo" onclick="setDemoScenario('leave-now')">🔴 Red: LEAVE NOW! (5m ETA)</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Traffic, Capacity & Driver Information -->
+        <div>
+          
+          <!-- 7. TRAFFIC STATUS CARD -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <div class="card-header">
+              <h3 style="font-size: 0.9375rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>🚦</span> Route Traffic Status
+              </h3>
+              <span class="badge badge-warning" id="trafficLevelBadge">Moderate Traffic</span>
+            </div>
+            <div class="card-body">
+              <div style="font-size: 0.875rem; font-weight: 600; color: var(--text-main);" id="trafficSpeed">
+                Average speed: 26 km/h
+              </div>
+              <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;" id="trafficDelay">
+                Estimated delay: +3 mins due to Ring Road signal
+              </p>
+            </div>
+          </div>
+
+          <!-- 9. BUS CAPACITY / OCCUPANCY CARD -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <div class="card-header">
+              <h3 style="font-size: 0.9375rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>👥</span> Bus Capacity & Occupancy
+              </h3>
+              <span class="badge badge-primary" id="seatsAvailable">18 seats available</span>
+            </div>
+            <div class="card-body">
+              <div class="occupancy-header">
+                <span style="font-weight: 700; color: var(--text-main);" id="occupancyCount">32 / 50 passengers</span>
+                <span style="font-weight: 700; color: var(--primary);" id="occupancyPercent">64% occupied</span>
+              </div>
+              
+              <!-- Progress Bar -->
+              <div class="progress-bar-bg">
+                <div id="occupancyBar" class="progress-bar-fill" style="width: 64%; background-color: var(--color-relax);"></div>
+              </div>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+                Comfortable seating available on Bus 24.
+              </p>
+            </div>
+          </div>
+
+          <!-- 8. BUS DRIVER INFORMATION CARD -->
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <div class="card-header">
+              <h3 style="font-size: 0.9375rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>👨‍✈️</span> Bus Driver Information
+              </h3>
+              <span class="badge badge-success">Verified Staff</span>
+            </div>
+            <div class="card-body">
+              <div class="driver-card-compact">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <div class="driver-avatar-circle">👨‍✈️</div>
+                  <div>
+                    <h4 style="font-size: 0.9375rem;" id="driverName">Rajesh Kumar</h4>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);" id="driverId">Driver ID: DRV-882</p>
+                    <p style="font-size: 0.75rem; color: var(--primary); font-weight: 600;" id="driverBusNum">Assigned to Bus 24</p>
+                  </div>
+                </div>
+              </div>
+              <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+                <button type="button" id="callDriverBtn" class="btn btn-call btn-sm" style="flex: 1;">
+                  📞 Call Driver
+                </button>
+                <button type="button" id="sosBtn" class="btn btn-outline btn-sm" style="border-color: var(--color-danger); color: var(--color-danger);">
+                  🚨 SOS
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campus Transport Helpline -->
+          <div class="card" style="background-color: var(--bg-body); border: 1px dashed var(--border-color);">
+            <div class="card-body" style="padding: 1rem;">
+              <h4 style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.25rem;">
+                Campus Transport Helpdesk
+              </h4>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.35rem;">
+                For route changes, queries, or lost property.
+              </p>
+              <a href="tel:08023456789" style="font-size: 0.875rem; font-weight: 700; color: var(--primary);">
+                📞 080-2345-6789
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Interactive Modal Container -->
+  <div id="dashboardModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <h3 id="modalTitle" style="font-size: 1.15rem; margin-bottom: 0.75rem;">Dialog Title</h3>
+      <div id="modalBody" style="font-size: 0.875rem; color: var(--text-main); line-height: 1.5; margin-bottom: 1.25rem;">
+        Dialog Body Content
+      </div>
+      <div style="text-align: right;">
+        <button type="button" onclick="closeDashboardModal()" class="btn btn-primary btn-sm">
+          Close Window
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet Map JS Library (Free OpenStreetMap CDN) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Application Scripts (Order: Mock Data -> API Service -> Auth Helper -> Map Controller -> App Controller) -->
+  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
