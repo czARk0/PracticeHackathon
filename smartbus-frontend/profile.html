@@ -210,16 +210,44 @@
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       const student = Auth.requireAuth();
-      document.getElementById("studentNameDisplay").textContent = student.name;
-      document.getElementById("profileStudentName").textContent = student.name;
-      document.getElementById("profileRollNo").textContent = `Roll No: ${student.rollNo || student.id}`;
+      document.getElementById("studentNameDisplay").textContent = student.name || "Alex";
+      document.getElementById("profileStudentName").textContent = student.fullName || student.name || "Alex Johnson";
+      document.getElementById("profileRollNo").textContent = `Roll No: ${student.rollNo || student.id || "24CS108"}`;
+
+      try {
+        const res = await SmartBusAPI.getStudentProfile();
+        if (res && res.success && res.data) {
+          const profile = res.data;
+          if (profile.name) document.getElementById("studentNameDisplay").textContent = profile.name;
+          if (profile.fullName) document.getElementById("profileStudentName").textContent = profile.fullName;
+          if (profile.rollNo || profile.id) document.getElementById("profileRollNo").textContent = `Roll No: ${profile.rollNo || profile.id}`;
+          if (profile.assignedStopId) {
+            const selectEl = document.getElementById("stopSelect");
+            if (selectEl) selectEl.value = profile.assignedStopId;
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch live student profile:", err);
+      }
 
       const form = document.getElementById("stopPreferenceForm");
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const selectedStop = document.getElementById("stopSelect").value;
-        await SmartBusAPI.updateStudentStop(selectedStop);
+        const selectEl = document.getElementById("stopSelect");
+        const selectedStop = selectEl.value;
+        const selectedText = selectEl.options[selectEl.selectedIndex] ? selectEl.options[selectEl.selectedIndex].text : "";
+        const res = await SmartBusAPI.updateStudentStop(selectedStop, selectedText);
         const msg = document.getElementById("saveSuccessMsg");
+        if (res && res.success) {
+          msg.textContent = "✓ Preferences updated successfully!";
+          msg.style.color = "var(--color-relax)";
+          const currentUser = Auth.getLoggedInUser() || {};
+          currentUser.assignedStopId = selectedStop;
+          localStorage.setItem(Auth.SESSION_KEY, JSON.stringify(currentUser));
+        } else {
+          msg.textContent = res ? res.message : "Error updating stop";
+          msg.style.color = "var(--color-danger)";
+        }
         msg.style.display = "block";
         setTimeout(() => { msg.style.display = "none"; }, 3000);
       });
